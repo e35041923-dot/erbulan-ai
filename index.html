@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>Erbulan AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--line:#293550;--text:#eef3ff;--muted:#9eabc4;--accent:#6d8cff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#101a32,#090d17 65%);color:var(--text);font:16px system-ui,Arial,sans-serif;min-height:100vh}
+header{padding:22px 16px 12px;max-width:900px;margin:auto}h1{margin:0;font-size:27px}header p{margin:6px 0;color:var(--muted);font-size:14px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px 16px;max-width:900px;margin:auto}
+nav button,.action{border:1px solid var(--line);background:#18233a;color:var(--text);padding:11px 14px;border-radius:12px;white-space:nowrap}
+nav button.active,.action.primary{background:var(--accent);border-color:var(--accent);color:white}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}.panel{display:none;background:rgba(21,29,48,.94);border:1px solid var(--line);border-radius:18px;padding:16px;margin:8px 0}.panel.active{display:block}
+h2{font-size:20px;margin:0 0 14px}input,select,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0d1424;color:var(--text);font:inherit;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .wide{grid-column:1/-1}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{padding:15px 4px;border:1px solid var(--line);border-radius:12px;background:#202c45;color:white;font-size:18px}
+#display{text-align:right;font-size:28px}
+.small{color:var(--muted);font-size:13px;line-height:1.5}.chatlog{height:310px;overflow:auto;background:#0d1424;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#26385d;margin-left:12%}.bot{background:#1a2940;margin-right:8%}
+.status{font-size:13px;color:#b8c7e5;margin:8px 0}.row{display:flex;gap:8px}.row>*{flex:1}.action{cursor:pointer}.action:disabled{opacity:.5}
+footer{max-width:900px;margin:auto;padding:0 16px 25px;color:var(--muted);font-size:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.row{flex-direction:column}#display{font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>✦ Erbulan AI</h1><p>Калькулятор · Валюты · Размер данных · Локальный ИИ</p></header>
+<nav>
+<button class="active" data-tab="calc">Калькулятор</button><button data-tab="currency">Валюты</button><button data-tab="data">Размер данных</button><button data-tab="ai">Erbulan AI</button>
+</nav>
+<main>
+<section class="panel active" id="calc"><h2>Калькулятор</h2>
+<input id="display" value="0" inputmode="decimal" aria-label="Результат">
+<div class="keys" id="keys"></div><p class="small">Поддерживаются обычные арифметические действия.</p></section>
+<section class="panel" id="currency"><h2>Конвертер валют</h2><div class="grid">
+<div><label>Из валюты</label><select id="fromCur"></select></div><div><label>В валюту</label><select id="toCur"></select></div>
+<div class="wide"><label>Сумма</label><input id="amount" type="number" value="1" min="0"></div>
+</div><button class="action primary" id="convertCurrency">Конвертировать</button><p id="currencyResult" class="status">Загружаю курсы…</p><p class="small">Курсы загружаются из открытого источника и могут обновляться с задержкой.</p></section>
+<section class="panel" id="data"><h2>Конвертер размера данных</h2><label>Количество</label><input id="dataAmount" type="number" value="1" min="0"><div class="row"><select id="dataFrom"><option>B</option><option>KB</option><option>MB</option><option selected>GB</option><option>TB</option></select><select id="dataTo"><option>B</option><option>KB</option><option selected>MB</option><option>GB</option><option>TB</option></select></div><button class="action primary" id="convertData">Перевести</button><p id="dataResult" class="status"></p><p class="small">Используется десятичная система: 1 KB = 1000 B.</p></section>
+<section class="panel" id="ai"><h2>Erbulan AI</h2><p class="small">Модель запускается в браузере на устройстве. Первый запуск скачивает файлы модели (сотни МБ), нужен быстрый интернет и поддержка WebGPU. Никаких ключей OpenAI/Claude/DeepSeek не требуется.</p>
+<div id="aiStatus" class="status">ИИ ещё не запущен.</div><button class="action primary" id="loadAI">Запустить Erbulan AI</button>
+<div class="chatlog" id="chatlog"><div class="msg bot">Привет! Я Erbulan AI. Нажми «Запустить Erbulan AI», дождись загрузки модели и задай вопрос.</div></div>
+<div class="row"><input id="prompt" placeholder="Напиши сообщение…" autocomplete="off"><button class="action" id="send" disabled>Отправить</button></div>
+<p class="small">Важно: небольшая модель может отвечать медленно или ошибаться. На некоторых Android-браузерах WebGPU недоступен — тогда локальный ИИ не запустится. Сайт и остальные инструменты при этом продолжат работать.</p>
+</section>
+</main>
+<footer>Erbulan AI · Бесплатный статический сайт. Для публикации используй GitHub Pages.</footer>
+<script>
+const tabs=[...document.querySelectorAll('nav button')];tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab))});
+const display=document.getElementById('display'), keys=document.getElementById('keys');
+['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','.','+','(',')','⌫','='].forEach(k=>{let b=document.createElement('button');b.textContent=k;b.onclick=()=>{let v=display.value;if(k==='C')display.value='0';else if(k==='⌫')display.value=v.length>1?v.slice(0,-1):'0';else if(k==='='){try{let e=v.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');if(!/^[0-9+\-*/().\s]+$/.test(e))throw 0;let r=Function('"use strict";return ('+e+')')();display.value=Number.isFinite(r)?String(r):'Ошибка'}catch{display.value='Ошибка'}}else display.value=v==='0'&&/[0-9.]/.test(k)?k:v+k};keys.append(b)});
+const currencies=['USD','KGS','EUR','RUB','KZT','CNY','GBP','JPY','TRY','AED'];for(const id of ['fromCur','toCur']){let s=document.getElementById(id);currencies.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;s.append(o)})}document.getElementById('fromCur').value='USD';document.getElementById('toCur').value='KGS';
+let rates=null;async function loadRates(){try{let r=await fetch('https://open.er-api.com/v6/latest/USD');let j=await r.json();if(j.result!=='success')throw 0;rates=j.rates;document.getElementById('currencyResult').textContent='Курсы обновлены: '+j.time_last_update_utc}catch{document.getElementById('currencyResult').textContent='Не удалось загрузить курсы. Проверь интернет.'}}loadRates();
+document.getElementById('convertCurrency').onclick=()=>{let f=document.getElementById('fromCur').value,t=document.getElementById('toCur').value,a=Number(document.getElementById('amount').value);if(!rates||!Number.isFinite(a)){document.getElementById('currencyResult').textContent='Нет курса или неверная сумма.';return}let result=a/rates[f]*rates[t];document.getElementById('currencyResult').textContent=`${a} ${f} ≈ ${result.toLocaleString('ru-RU',{maximumFractionDigits:4})} ${t}`};
+const units={B:1,KB:1e3,MB:1e6,GB:1e9,TB:1e12};document.getElementById('convertData').onclick=()=>{let a=Number(document.getElementById('dataAmount').value),f=document.getElementById('dataFrom').value,t=document.getElementById('dataTo').value;document.getElementById('dataResult').textContent=Number.isFinite(a)?`${a} ${f} = ${(a*units[f]/units[t]).toLocaleString('ru-RU',{maximumFractionDigits:8})} ${t}`:'Проверь число.'};
+let engine=null, history=[];const status=document.getElementById('aiStatus'), log=document.getElementById('chatlog'), send=document.getElementById('send');
+function addMsg(text,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight}
+document.getElementById('loadAI').onclick=async()=>{if(engine)return;let btn=document.getElementById('loadAI');btn.disabled=true;status.textContent='Проверяю поддержку WebGPU и загружаю модель…';try{if(!navigator.gpu)throw new Error('Этот браузер не поддерживает WebGPU. Попробуй обновить Chrome или открыть сайт на другом устройстве.');let mod=await import('https://esm.run/@mlc-ai/web-llm');engine=await mod.CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC',{initProgressCallback:p=>{status.textContent=p.text||'Загрузка модели…'}});status.textContent='Erbulan AI готов к работе.';send.disabled=false;btn.textContent='Модель запущена'}catch(e){status.textContent='Не удалось запустить ИИ: '+(e.message||e);btn.disabled=false;btn.textContent='Попробовать снова'}};
+async function ask(){let input=document.getElementById('prompt'),q=input.value.trim();if(!q||!engine)return;input.value='';addMsg(q,'user');send.disabled=true;try{history.push({role:'user',content:q});let res=await engine.chat.completions.create({messages:[{role:'system',content:'Ты Erbulan AI — полезный русскоязычный помощник. Отвечай ясно и безопасно.'},...history],temperature:.7,max_tokens:400});let answer=res.choices[0].message.content||'Не получилось сформировать ответ.';history.push({role:'assistant',content:answer});addMsg(answer,'bot')}catch(e){addMsg('Ошибка ответа: '+e.message,'bot')}finally{send.disabled=false}}
+send.onclick=ask;document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+</script>
+</body></html>
